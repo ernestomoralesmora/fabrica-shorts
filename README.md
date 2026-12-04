@@ -28,14 +28,14 @@ Tu plan de Claude es lo que limita cuántos vídeos salen por semana. Pon en Aju
 2. Entra en la consola del VPS (por SSH o con la "Consola web" del panel de tu proveedor) como root.
 3. Pega este comando:
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/__USUARIO__/fabrica-shorts/main/bootstrap.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/ernestomoralesmora/fabrica-shorts/main/bootstrap.sh | bash
    ```
    Descarga el código en `/root/fabrica-shorts` y ejecuta `install.sh`. Para actualizar la fábrica más adelante, vuelve a pegar el mismo comando.
 4. Al terminar te dará un enlace como `https://12-34-56-78.sslip.io`. Esa es tu fábrica: ábrela y crea una contraseña.
 5. **Conecta Claude**: en la consola del VPS ejecuta `sudo -u fabrica claude setup-token`, inicia sesión con tu cuenta de Claude y pega el token en **Ajustes**. Pulsa **Probar conexión**.
 6. **Conecta Cartesia**: crea una API key en play.cartesia.ai, pégala en **Ajustes**, guarda, pulsa **Buscar** y elige una voz en español.
 
-¿Tienes un dominio propio? Apúntalo a la IP del VPS e instala con `curl -fsSL https://raw.githubusercontent.com/__USUARIO__/fabrica-shorts/main/bootstrap.sh | DOMINIO=fabrica.tudominio.com bash`.
+¿Tienes un dominio propio? Apúntalo a la IP del VPS e instala con `curl -fsSL https://raw.githubusercontent.com/ernestomoralesmora/fabrica-shorts/main/bootstrap.sh | DOMINIO=fabrica.tudominio.com bash`.
 
 ## Uso
 

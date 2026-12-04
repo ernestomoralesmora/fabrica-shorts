@@ -1,0 +1,22 @@
+{
+  "titulo": "Robaron el libro más valioso de España… y apareció en un garaje",
+  "descripcion": "El Códice Calixtino desapareció de la catedral de Santiago en 2011. Un año después, la policía lo encontró en un garaje, envuelto en bolsas y periódicos.",
+  "hashtags": ["#misterios", "#historia", "#españa", "#shorts"],
+  "escenas": [
+    {"id": "gancho", "texto": "En el año dos mil once desapareció el libro más valioso de España. Y apareció un año después... en un garaje.", "sub": "En 2011 desapareció el libro más valioso de España… y apareció un año después en un garaje.", "badge": "2011", "stamp": "DESAPARECIDO", "visual": "Libro antiguo flotando sobre un pedestal, luz dorada; al final alarma roja."},
+    {"id": "codice", "texto": "Es el Códice Calixtino. Se escribió en el siglo doce, y es la primera guía del Camino de Santiago.", "sub": "Es el Códice Calixtino: siglo XII, la primera guía del Camino de Santiago.", "badge": "SIGLO XII", "stamp": "", "visual": "Primer plano del libro abriéndose."},
+    {"id": "vacio", "texto": "Lo guardaban en la catedral de Santiago de Compostela. Pero en julio de dos mil once, ya no estaba en su sitio.", "sub": "Lo guardaban en la catedral de Santiago. En julio de 2011, ya no estaba.", "badge": "VACÍO", "stamp": "", "visual": "Catedral de noche; corte a pedestal vacío con luz roja."},
+    {"id": "sospecha", "texto": "Nadie vio nada. Y la policía empezó a mirar a alguien que conocía la catedral mejor que nadie.", "sub": "Nadie vio nada. La policía miró a alguien que conocía la catedral mejor que nadie.", "badge": "", "stamp": "", "visual": "Linterna barriendo la fachada, interrogaciones."},
+    {"id": "electricista", "texto": "El electricista. Llevaba veinticinco años trabajando allí... y le habían despedido sin la indemnización que reclamaba.", "sub": "El electricista: 25 años trabajando allí… y despedido sin la indemnización que reclamaba.", "badge": "25 AÑOS", "stamp": "DESPEDIDO", "visual": "Electricista con casco y llaves."},
+    {"id": "garaje", "texto": "Un año después, la policía registra sus garajes. Entre bolsas de plástico y periódicos viejos, aparece el códice. Intacto.", "sub": "Un año después registran sus garajes. Entre bolsas y periódicos… aparece el códice. Intacto.", "badge": "INTACTO", "stamp": "", "visual": "Puerta de garaje subiendo, bolsas negras, el libro emerge brillando."},
+    {"id": "dinero", "texto": "Y al lado, más de un millón de euros en efectivo, sacados de la catedral poco a poco durante años.", "sub": "Al lado: más de un millón de euros en efectivo, sacados de la catedral durante años.", "badge": "+1.200.000 €", "stamp": "", "visual": "Fajos de billetes cayendo y apilándose, contador."},
+    {"id": "excusa", "texto": "¿Su primera explicación? Que no se acordaba de nada.", "sub": "¿Su primera explicación? Que no se acordaba de nada.", "badge": "", "stamp": "", "visual": "El electricista rascándose la cabeza con interrogaciones."},
+    {"id": "final", "texto": "Le condenaron a diez años de cárcel. Y el códice volvió a casa. Sígueme para más misterios reales.", "sub": "Condenado a 10 años de cárcel. El códice volvió a casa. Sígueme para más misterios reales.", "badge": "10 AÑOS", "stamp": "", "visual": "Rejas bajando; después el libro vuelve a la catedral."}
+  ],
+  "fuentes": [
+    {"titulo": "Público: el ladrón del Códice Calixtino, condenado a 10 años", "url": "https://www.publico.es/politica/tribunales/ladron-del-codigo-calixtino-condenado.html"},
+    {"titulo": "Vozpópuli: principal sospechoso desde tres días después del robo", "url": "https://www.vozpopuli.com/sociedad/santiago_de_compostela-policias-codice_calixtino_0_494950504.html"},
+    {"titulo": "La Opinión: 'No se acuerda de nada'", "url": "https://laopinion.com/2012/07/05/no-se-acuerda-de-nada-sospechoso-del-robo-del-codice-calixtino/"},
+    {"titulo": "Artnet: condena y hallazgo del códice", "url": "https://news.artnet.com/art-world/spanish-electrician-who-stole-priceless-manuscript-and-eur24-million-from-santiago-cathedral-gets-10-years-260703"}
+  ]
+}

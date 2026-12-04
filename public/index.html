@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fábrica de Shorts</title>
+<style>
+:root{--bg:#0c0d11;--card:#15171d;--line:#262a33;--txt:#e9eaee;--mut:#8b90a0;--acc:#f5c542;--ok:#4ad295;--err:#ff5d5d;--blue:#5aa2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+.btn{background:var(--acc);color:#111;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.sec{background:#232731;color:var(--txt)}.btn.red{background:#3a1d22;color:#ffb3b3}.btn:disabled{opacity:.5;cursor:default}
+input,textarea,select{width:100%;background:#0f1116;border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc)}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(12,13,17,.92);backdrop-filter:blur(8px);z-index:5}
+header h1{font-size:18px;margin:0;font-weight:800}header h1 span{color:var(--acc)}
+nav{display:flex;gap:4px;margin-left:auto}nav a{padding:8px 14px;border-radius:8px;color:var(--mut);cursor:pointer;text-decoration:none}nav a.on{background:#1d2028;color:var(--txt)}
+main{max-width:1200px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 300px;gap:24px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+h2{font-size:15px;margin:0 0 12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tog{display:flex;align-items:center;gap:8px;color:var(--mut);cursor:pointer;user-select:none}.tog input{width:auto}
+.job{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.job:hover{background:#1a1d24;border-color:var(--line)}
+.thumb{width:64px;height:114px;border-radius:8px;background:#0a0b0e center/cover;display:grid;place-items:center;color:var(--mut);font-size:22px}
+.jt{font-weight:700}.js{color:var(--mut);font-size:13px}
+.pb{height:6px;background:#232731;border-radius:6px;overflow:hidden;margin-top:8px}.pb i{display:block;height:100%;background:var(--acc);transition:width .5s}
+.pill{font-size:12px;padding:3px 9px;border-radius:20px;background:#232731;color:var(--mut);white-space:nowrap}
+.pill.trabajando{background:#2b2512;color:var(--acc)}.pill.terminado{background:#13291f;color:var(--ok)}.pill.error,.pill.cancelado{background:#2c1619;color:var(--err)}.pill.esperando_aprobacion{background:#142236;color:var(--blue)}
+.stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}.stat:last-child{border:0}.stat b{font-weight:700}
+.empty{color:var(--mut);text-align:center;padding:30px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px;z-index:10}.modal.on{display:flex}
+.mbox{background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:1000px;width:100%;padding:22px;display:grid;grid-template-columns:320px 1fr;gap:22px}
+@media(max-width:800px){.mbox{grid-template-columns:1fr}}
+video{width:100%;border-radius:12px;background:#000;aspect-ratio:9/16}
+.log{font:12px/1.5 ui-monospace,monospace;color:var(--mut);max-height:220px;overflow:auto;background:#0f1116;border-radius:10px;padding:10px}
+.esc{padding:8px 0;border-bottom:1px solid var(--line)}.esc small{color:var(--mut)}
+.badge{display:inline-block;background:#2b2512;color:var(--acc);font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px;margin-left:6px}
+.stamp{display:inline-block;background:#2c1619;color:var(--err);font-size:11px;font-weight:800;padding:1px 6px;border-radius:4px;margin-left:6px}
+label.f{display:block;margin:12px 0 4px;color:var(--mut);font-size:13px}.hint{color:var(--mut);font-size:12px;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.center{min-height:100vh;display:grid;place-items:center}.login{width:340px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#232731;padding:10px 18px;border-radius:10px;display:none;z-index:20}
+.warn{background:#2b2512;border:1px solid #4a3e15;color:#f5d77a;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+a{color:var(--acc)}
+</style></head>
+<body>
+<div id="app"></div><div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s); const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(u,o={})=>{const r=await fetch(u,{headers:{'Content-Type':'application/json'},...o,body:o.body?JSON.stringify(o.body):undefined});const j=await r.json().catch(()=>({}));if(r.status===401&&!u.includes('login')){boot();throw new Error('Sesión caducada')}if(!r.ok)throw new Error(j.error||r.statusText);return j};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3500)};
+const ETQ={cola:'En cola',guion:'Investigando y escribiendo',voz:'Generando voz',mezcla:'Mezclando audio',aprobacion:'Esperando tu aprobación',escena:'Animando escenas 3D',revision:'Revisando el vídeo',render:'Renderizando',final:'Últimos detalles',terminado:'Terminado'};
+const EST={en_cola:'En cola',trabajando:'Trabajando',esperando_aprobacion:'Revisa el guion',terminado:'Listo',error:'Error',cancelado:'Cancelado'};
+const mins=ms=>ms<60000?Math.round(ms/1000)+' s':Math.round(ms/60000)+' min';
+let view='fabrica', timer=null, openId=null;
+
+async function boot(){
+  const s=await api('/api/sesion');
+  if(!s.autenticado){ $('#app').innerHTML=`<div class="center"><div class="card login"><h1 style="margin:0 0 6px">Fábrica de <span style="color:var(--acc)">Shorts</span></h1>
+    <p class="hint" style="margin-bottom:14px">${s.necesitaPassword?'Primera vez: crea la contraseña para proteger tu fábrica (mínimo 8 caracteres).':'Introduce tu contraseña.'}</p>
+    <input type="password" id="pw" placeholder="Contraseña" autofocus><button class="btn" style="width:100%;margin-top:12px" id="go">${s.necesitaPassword?'Crear y entrar':'Entrar'}</button><p id="lerr" style="color:var(--err)"></p></div></div>`;
+    const go=async()=>{try{await api(s.necesitaPassword?'/api/setup':'/api/login',{method:'POST',body:{password:$('#pw').value}});boot()}catch(e){$('#lerr').textContent=e.message}};
+    $('#go').onclick=go; $('#pw').onkeydown=e=>e.key==='Enter'&&go(); return; }
+  shell();
+}
+function shell(){
+  $('#app').innerHTML=`<header><h1>Fábrica de <span>Shorts</span></h1><nav><a data-v="fabrica">Fábrica</a><a data-v="ajustes">Ajustes</a><a id="out">Salir</a></nav></header><div id="view"></div>
+  <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>`;
+  document.querySelectorAll('nav a[data-v]').forEach(a=>a.onclick=()=>{view=a.dataset.v;render()});
+  $('#out').onclick=async()=>{await api('/api/logout',{method:'POST'});boot()};
+  $('#modal').onclick=e=>{if(e.target.id==='modal'){$('#modal').classList.remove('on');openId=null}};
+  render();
+}
+function render(){ document.querySelectorAll('nav a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===view)); clearInterval(timer); view==='fabrica'?fabrica():ajustes(); }
+
+async function fabrica(){
+  $('#view').innerHTML=`<main><div>
+    <div id="warn"></div>
+    <div class="card" style="margin-bottom:20px"><h2>Nuevo vídeo</h2>
+      <textarea id="tema" rows="3" placeholder="¿De qué quieres el Short? Escribe un tema, pega un enlace de referencia… (una línea por vídeo para crear varios)"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn sec" id="idea">💡 Generar idea</button>
+      <label class="tog"><input type="checkbox" id="rev"> Revisar guion y voz antes de animar</label>
+      <span style="flex:1"></span><button class="btn" id="gen">Generar vídeo</button></div>
+      <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Indicaciones extra (opcional)</summary><textarea id="notas" rows="2" style="margin-top:8px" placeholder="Ej.: céntrate en el juicio, tono más misterioso…"></textarea></details>
+    </div>
+    <div class="card"><h2>Tus vídeos</h2><div id="list"><div class="empty">Cargando…</div></div></div>
+  </div><aside><div class="card"><h2>Uso</h2><div id="uso"></div></div>
+    <div class="card" style="margin-top:20px"><h2>Cómo funciona</h2><div class="hint" style="font-size:13px">1. Claude investiga y verifica los datos.<br>2. Escribe el guion con estructura viral.<br>3. Cartesia pone la voz; se añaden música y efectos.<br>4. Claude programa las escenas 3D.<br>5. Revisa los fotogramas y corrige.<br>6. Se renderiza el vídeo final.</div></div></aside></main>`;
+  $('#gen').onclick=async()=>{const temas=$('#tema').value.split('\n').map(s=>s.trim()).filter(Boolean); if(!temas.length)return toast('Escribe un tema');
+    $('#gen').disabled=true; try{const r=await api('/api/jobs',{method:'POST',body:{temas,notas:$('#notas').value,revisarGuion:$('#rev').checked}}); $('#tema').value=''; toast(r.length>1?`${r.length} vídeos en cola`:'Vídeo en cola'); refresh();}catch(e){toast(e.message)} $('#gen').disabled=false};
+  $('#idea').onclick=async()=>{const b=$('#idea');b.disabled=true;b.textContent='Pensando…';try{const r=await api('/api/idea',{method:'POST'});$('#tema').value=r.idea}catch(e){toast(e.message)}b.disabled=false;b.textContent='💡 Generar idea'};
+  refresh(); timer=setInterval(refresh,3000);
+}
+async function refresh(){
+  let s; try{s=await api('/api/estado')}catch{return}
+  const w=[]; if(!s.configurado.claude)w.push('Conecta Claude en <a onclick="view=\'ajustes\';render()">Ajustes</a> para poder generar vídeos.'); if(!s.configurado.cartesia)w.push('Sin Cartesia se usa una voz local más robótica. Configúrala en <a onclick="view=\'ajustes\';render()">Ajustes</a>.');
+  if($('#warn'))$('#warn').innerHTML=w.map(x=>`<div class="warn">${x}</div>`).join('');
+  const L=$('#list'); if(!L)return;
+  L.innerHTML=s.jobs.length?s.jobs.map(j=>{const el=j.inicio?mins((j.fin||Date.now())-j.inicio):'';
+    return `<div class="job" data-id="${j.id}"><div class="thumb" style="${j.estado==='terminado'?`background-image:url(/files/${j.id}/portada.jpg)`:''}">${j.estado==='terminado'?'':j.estado==='error'?'⚠':'⏳'}</div>
+    <div><div class="jt">${esc(j.titulo||j.tema)}${j.desde?' <span class="pill">con cambios</span>':''}</div>
+    <div class="js">${j.estado==='trabajando'?esc(ETQ[j.etapa]||j.etapa)+' · '+j.progreso+'%':j.estado==='error'?esc(j.error||''):esc(EST[j.estado])}${el?' · '+el:''}${j.coste.claude_usd?' · ~$'+j.coste.claude_usd.toFixed(2):''}</div>
+    ${['trabajando','en_cola'].includes(j.estado)?`<div class="pb"><i style="width:${j.progreso}%"></i></div>`:''}</div>
+    <span class="pill ${j.estado}">${EST[j.estado]}</span></div>`}).join(''):'<div class="empty">Aún no hay vídeos. Escribe un tema o pulsa «Generar idea».</div>';
+  L.querySelectorAll('.job').forEach(d=>d.onclick=()=>openJob(d.dataset.id));
+  const act=s.jobs.filter(j=>j.estado==='trabajando').length, cola=s.jobs.filter(j=>j.estado==='en_cola').length;
+  $('#uso').innerHTML=`<div class="stat"><span>Trabajando</span><b>${act}</b></div><div class="stat"><span>En cola</span><b>${cola}</b></div>
+    <div class="stat"><span>Hechos esta semana</span><b>${s.uso.semana}${s.uso.capacidadSemana?' / '+s.uso.capacidadSemana:''}</b></div>
+    <div class="stat"><span>Claude (30 días, estimado)</span><b>$${s.uso.gasto30.claude_usd}</b></div><div class="stat"><span>Cartesia (30 días)</span><b>${s.uso.gasto30.cartesia_chars.toLocaleString('es-ES')} car.</b></div>
+    <div class="hint">Con suscripción de Claude el coste es equivalente: no pagas extra, consume tu límite semanal.</div>`;
+  if(openId)openJob(openId,true);
+}
+async function openJob(id,silent){
+  openId=id; let j; try{j=await api('/api/jobs/'+id)}catch(e){return toast(e.message)}
+  const m=$('#mbox'); const keep=silent&&m.dataset.id===id&&m.dataset.estado===j.estado;
+  if(keep){ const lg=m.querySelector('.log'); if(lg){lg.innerHTML=j.log.map(l=>`<div>${new Date(l.t).toLocaleTimeString('es-ES')} · ${esc(l.m)}</div>`).join('');} const pb=m.querySelector('#mpb'); if(pb)pb.innerHTML=`${esc(ETQ[j.etapa]||j.etapa)} · ${j.progreso}%`; return; }
+  m.dataset.id=id; m.dataset.estado=j.estado;
+  const g=j.guion; const done=j.estado==='terminado';
+  m.innerHTML=`<div>${done?`<video controls playsinline src="/files/${id}/video.mp4" poster="/files/${id}/portada.jpg"></video>
+      <div class="row" style="margin-top:10px"><a class="btn" href="/files/${id}/video.mp4?dl=1">⬇ Descargar vídeo</a><a class="btn sec" href="/files/${id}/descripcion.txt?dl=1">Descripción</a></div>`
+      :j.estado==='esperando_aprobacion'?`<audio controls style="width:100%" src="/files/${id}/audio_final.wav"></audio><p class="hint">Escucha la voz y lee el guion. Si te gusta, apruébalo para animar y renderizar.</p><button class="btn" id="apr" style="width:100%">✓ Aprobar y continuar</button>`
+      :`<div class="thumb" style="width:100%;height:auto;aspect-ratio:9/16;font-size:40px">${j.estado==='error'?'⚠':'⏳'}</div><p id="mpb" class="hint" style="text-align:center">${esc(ETQ[j.etapa]||j.etapa)} · ${j.progreso}%</p>`}
+      <div class="row" style="margin-top:12px">${['trabajando','en_cola','esperando_aprobacion'].includes(j.estado)?'<button class="btn red" id="can">Cancelar</button>':''}
+      ${['error','cancelado'].includes(j.estado)?'<button class="btn sec" id="ret">Reintentar</button>':''}${!['trabajando','esperando_aprobacion'].includes(j.estado)?'<button class="btn red" id="del">Borrar</button>':''}</div>
+      ${j.escenaReserva?'<p class="hint">⚠ Se usó la escena de reserva porque la animación generada fallaba.</p>':''}
+    </div><div>
+    <div class="row"><h3 style="margin:0;flex:1">${esc(g?.titulo||j.tema)}</h3><span class="pill ${j.estado}">${EST[j.estado]}</span></div>
+    ${j.error?`<p style="color:var(--err)">${esc(j.error)}</p>`:''}
+    ${g?`<p class="hint">${esc(g.descripcion)} ${esc((g.hashtags||[]).join(' '))}</p><h2 style="margin-top:16px">Guion</h2>${g.escenas.map(e=>`<div class="esc">${esc(e.sub||e.texto)}${e.badge?`<span class="badge">${esc(e.badge)}</span>`:''}${e.stamp?`<span class="stamp">${esc(e.stamp)}</span>`:''}<br><small>🎬 ${esc(e.visual)}</small></div>`).join('')}
+      <h2 style="margin-top:16px">Fuentes</h2>${g.fuentes.map(f=>`<div style="font-size:13px">• <a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.titulo)}</a></div>`).join('')}`:''}
+    ${done?`<h2 style="margin-top:16px">Cambios</h2><textarea id="fb" rows="2" placeholder="Ej.: el dato de la escena 3 está mal, la cámara del final va muy rápido…"></textarea><button class="btn sec" id="fbb" style="margin-top:8px">Rehacer con estos cambios</button>`:''}
+    <h2 style="margin-top:16px">Actividad</h2><div class="log">${j.log.map(l=>`<div>${new Date(l.t).toLocaleTimeString('es-ES')} · ${esc(l.m)}</div>`).join('')}</div>
+    ${Object.keys(j.tiempos||{}).length?`<p class="hint">Tiempos: ${Object.entries(j.tiempos).map(([k,v])=>`${k} ${mins(v*1000)}`).join(' · ')}${j.coste.claude_usd?` · Claude ~$${j.coste.claude_usd.toFixed(2)}`:''}${j.coste.cartesia_chars?` · Cartesia ${j.coste.cartesia_chars} car.`:''}</p>`:''}
+  </div>`;
+  $('#modal').classList.add('on');
+  const act=(sel,fn)=>{const b=m.querySelector(sel); if(b)b.onclick=async()=>{try{await fn();refresh()}catch(e){toast(e.message)}}};
+  act('#apr',()=>api(`/api/jobs/${id}/aprobar`,{method:'POST'})); act('#can',()=>api(`/api/jobs/${id}/cancelar`,{method:'POST'}));
+  act('#ret',()=>api(`/api/jobs/${id}/reintentar`,{method:'POST'}));
+  act('#del',async()=>{if(!confirm('¿Borrar este vídeo y sus archivos?'))return;await api(`/api/jobs/${id}`,{method:'DELETE'});$('#modal').classList.remove('on');openId=null});
+  act('#fbb',async()=>{const t=$('#fb').value.trim();if(!t)return toast('Escribe los cambios');await api(`/api/jobs/${id}/feedback`,{method:'POST',body:{texto:t}});toast('Nueva versión en cola');$('#modal').classList.remove('on');openId=null});
+}
+
+async function ajustes(){
+  const c=await api('/api/ajustes');
+  const F=(k,l,h='',t='text')=>`<label class="f">${l}</label><input id="c_${k}" type="${t}" value="${esc(c[k])}">${h?`<div class="hint">${h}</div>`:''}`;
+  $('#view').innerHTML=`<main style="grid-template-columns:1fr"><div class="card">
+    <h2>Canal</h2><div class="grid2"><div>${F('canal','Nombre del canal (aparece arriba en los vídeos)')}</div><div>${F('cta','Cierre: «Sígueme para más…»')}</div></div>
+    ${F('nicho','Temática del canal','Se usa para generar ideas y guiones.')}
+    <div class="grid2"><div><label class="f">Idioma y acento</label><select id="c_locale">${[['es-ES','Español de España'],['es-MX','Español de México'],['es-419','Español latino neutro'],['en','Inglés']].map(([v,l])=>`<option value="${v}" ${c.locale===v?'selected':''}>${l}</option>`).join('')}</select></div><div>${F('colorAcento','Color de acento','', 'color')}</div></div>
+    <h2 style="margin-top:28px">Claude (el cerebro)</h2>
+    <p class="hint">Con tu suscripción Pro/Max: en el VPS ejecuta <code>claude setup-token</code>, inicia sesión y pega aquí el token. O usa una API key de Anthropic (se paga por uso).</p>
+    <div class="grid2"><div>${F('claudeToken','Token de suscripción (claude setup-token)','','password')}</div><div>${F('anthropicKey','O API key de Anthropic','','password')}</div></div>
+    <div class="grid2"><div><label class="f">Modelo</label><select id="c_modelo">${[['','Por defecto'],['opus','Opus (mejor calidad)'],['sonnet','Sonnet (más vídeos por semana)']].map(([v,l])=>`<option value="${v}" ${c.modelo===v?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div>${F('videosSemana','Vídeos por semana que permite tu plan (orientativo)','Pro ≈ 4 · Max 5x ≈ 20 · Max 20x ≈ 40','number')}</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec" id="tc">Probar conexión</button><span id="tcr" class="hint"></span></div>
+    <h2 style="margin-top:28px">Voz (Cartesia)</h2>
+    <p class="hint">Crea una cuenta en <a href="https://play.cartesia.ai" target="_blank" rel="noopener">play.cartesia.ai</a>, genera una API key y elige una voz.</p>
+    <div class="grid2"><div>${F('cartesiaKey','API key de Cartesia','','password')}</div><div>${F('cartesiaModel','Modelo de voz')}</div></div>
+    <div class="grid2"><div><label class="f">Voz</label><div class="row" style="flex-wrap:nowrap"><input id="c_cartesiaVoiceId" value="${esc(c.cartesiaVoiceId)}" placeholder="ID de la voz"><button class="btn sec" id="lv">Buscar</button></div><select id="vsel" style="display:none;margin-top:8px"></select></div>
+    <div>${F('velocidadVoz','Velocidad de la voz (0.6–1.5)','','number')}</div></div>
+    <h2 style="margin-top:28px">Producción</h2>
+    <div class="grid2"><div>${F('paralelo','Vídeos a la vez','En un VPS de 2 CPU, 2 a la vez es lo razonable.','number')}</div><div>${F('fps','Fotogramas por segundo','30 = fluido; 24 = render más rápido.','number')}</div></div>
+    <div class="grid2"><div>${F('rondasRevision','Rondas de revisión visual por Claude','0 = sin revisión (más rápido y menos consumo).','number')}</div><div>${F('reintentosEscena','Reintentos si la escena falla','','number')}</div></div>
+    <h2 style="margin-top:28px">Seguridad</h2>${F('nuevaPassword','Nueva contraseña (déjalo vacío para no cambiarla)','','password')}
+    <div class="row" style="margin-top:20px"><button class="btn" id="sv">Guardar ajustes</button></div></div></main>`;
+  document.getElementById('c_nuevaPassword').value='';
+  $('#sv').onclick=async()=>{const body={};document.querySelectorAll('[id^=c_]').forEach(i=>body[i.id.slice(2)]=i.value);try{await api('/api/ajustes',{method:'POST',body});toast('Guardado');ajustes()}catch(e){toast(e.message)}};
+  $('#tc').onclick=async()=>{$('#tcr').textContent='Probando… (guarda antes si cambiaste el token)';const r=await api('/api/ajustes/probar-claude',{method:'POST'});$('#tcr').innerHTML=r.ok?'<span style="color:var(--ok)">✓ Conectado</span>':'<span style="color:var(--err)">✗ '+esc(r.detalle)+'</span>'};
+  $('#lv').onclick=async()=>{try{const v=await api('/api/cartesia/voces');const s=$('#vsel');s.style.display='block';s.innerHTML='<option value="">— Elige una voz —</option>'+v.map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)} — ${esc(x.descripcion).slice(0,60)}</option>`).join('');s.onchange=()=>{$('#c_cartesiaVoiceId').value=s.value}}catch(e){toast('Guarda primero la API key. '+e.message)}};
+}
+boot();
+</script></body></html>

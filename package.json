@@ -1,0 +1,13 @@
+{
+  "name": "fabrica-shorts",
+  "version": "1.0.0",
+  "description": "Fábrica de Shorts automatizada: tema → investigación → guion → voz → escenas 3D → vídeo",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": { "start": "node server.js" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "playwright-core": "^1.49.0",
+    "three": "0.170.0"
+  }
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Montserrat,sans-serif}
+  canvas{position:absolute;inset:0}
+  #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.75) 100%)}
+  #tag{position:absolute;top:120px;left:0;right:0;text-align:center;color:var(--accent);font-weight:900;font-size:40px;letter-spacing:10px;text-shadow:0 4px 18px #000}
+  #badge{position:absolute;top:230px;left:40px;right:40px;text-align:center;font-weight:900;font-size:140px;line-height:1;color:#fff;text-shadow:0 8px 30px rgba(0,0,0,.9);opacity:0}
+  #stamp{position:absolute;top:780px;left:0;right:0;text-align:center;opacity:0}
+  #stamp span{display:inline-block;border:12px solid #e23b3b;color:#e23b3b;font-weight:900;font-size:100px;padding:6px 36px;border-radius:18px;letter-spacing:6px;background:rgba(0,0,0,.35);transform:rotate(-10deg)}
+  #sub{position:absolute;top:1330px;left:70px;right:70px;text-align:center;color:#fff;font-weight:900;font-size:84px;line-height:1.12;text-transform:uppercase;-webkit-text-stroke:5px #000;paint-order:stroke fill;text-shadow:0 10px 25px rgba(0,0,0,.8)}
+  #sub b{color:var(--accent)}
+  #bar{position:absolute;bottom:0;left:0;height:12px;background:var(--accent)}
+  #err{position:absolute;inset:0;color:#f55;font:28px monospace;white-space:pre-wrap;padding:40px;display:none;background:#000}
+</style></head>
+<body>
+<div id="vig"></div><div id="tag"></div><div id="badge"></div><div id="stamp"><span></span></div><div id="sub"></div><div id="bar"></div><div id="err"></div>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","kit":"/kit.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import * as kit from 'kit';
+const $ = id => document.getElementById(id);
+const fail = e => { window.SCENE_ERROR = String(e && e.stack || e); $('err').style.display = 'block'; $('err').textContent = window.SCENE_ERROR; };
+window.addEventListener('error', e => fail(e.error || e.message));
+try {
+  const T = await (await fetch('/job/timings.json')).json();
+  const cfg = await (await fetch('/job/brand.json').then(r => r.ok ? r : { json: () => ({}) })).json();
+  document.documentElement.style.setProperty('--accent', cfg.accent || '#f5c542');
+  $('tag').textContent = (cfg.canal || '').toUpperCase();
+  const W = 1080, H = 1920;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1; renderer.shadowMap.enabled = true;
+  document.body.prepend(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x07080d); scene.fog = new THREE.FogExp2(0x07080d, .045);
+  const camera = new THREE.PerspectiveCamera(42, W / H, .1, 300);
+  const hemi = new THREE.HemisphereLight(0x8899cc, 0x110a05, .5);
+  const key = new THREE.SpotLight(0xffd08a, 180, 40, .5, .6, 1.5); key.castShadow = true;
+  const rim = new THREE.PointLight(0x4a6cff, 40, 30);
+  const red = new THREE.PointLight(0xff2a2a, 0, 25);
+  const moon = new THREE.DirectionalLight(0x9fb4ff, 0);
+  scene.add(hemi, key, key.target, rim, red, moon, moon.target);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), kit.M(0x15161c, { roughness: .95 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const lights = { hemi, key, rim, red, moon };
+  const ctx = { THREE, kit, scene, camera, renderer, lights, floor, T };
+  const mod = await import('/job/scene.js');
+  if (typeof mod.setup !== 'function' || typeof mod.update !== 'function') throw new Error('scene.js debe exportar setup(ctx) y update(ctx, t, s)');
+  mod.setup(ctx);
+  const resetLights = () => {
+    hemi.intensity = .5; key.intensity = 180; key.color.set(0xffd08a); key.position.set(3, 8, 6); key.target.position.set(0, 0, 0);
+    rim.intensity = 40; rim.position.set(-5, 3, -4); red.intensity = 0; red.position.set(0, 4, 3); moon.intensity = 0; moon.position.set(-20, 30, 10); moon.target.position.set(0, 0, 0);
+    scene.fog.density = .045; scene.background.set(0x07080d); floor.visible = true;
+  };
+  const find = t => T.scenes.find(s => t >= s.t0 - .35 && t < s.t1) || (t < T.scenes[0].t0 ? T.scenes[0] : T.scenes[T.scenes.length - 1]);
+  window.renderAt = function (t) {
+    const S = find(t), index = T.scenes.indexOf(S), lt = t - S.t0, d = S.t1 - S.t0, p = kit.clamp(lt / d);
+    resetLights();
+    const o = mod.update(ctx, t, { id: S.id, index, lt, d, p, scene: S }) || {};
+    // badge
+    const bt = o.badge !== undefined ? o.badge : (S.badge || '');
+    const bo = o.badgeOpacity !== undefined ? o.badgeOpacity : (bt ? kit.ease((lt - .3) / .35) * (1 - kit.ease((lt - d + .1) / .25)) : 0);
+    const b = $('badge'); b.textContent = bt; b.style.opacity = bo; b.style.transform = `scale(${.8 + .2 * bo})`; b.style.color = o.badgeColor || '#fff';
+    // stamp
+    const stt = o.stamp !== undefined ? o.stamp : (S.stamp || ''); const sat = o.stampAt !== undefined ? o.stampAt : d * .55;
+    const so = stt ? (o.stampOpacity !== undefined ? o.stampOpacity : kit.ease((lt - sat) / .25)) : 0;
+    $('stamp').querySelector('span').textContent = stt; $('stamp').style.opacity = so; $('stamp').style.transform = `scale(${2 - so})`;
+    if (stt && so > .5 && o.stampOpacity === undefined) red.intensity = Math.max(red.intensity, 25);
+    // subtítulos con palabra resaltada
+    const sub = S.subs.find(s => t >= s.t0 && t < s.t1 + .25); const el = $('sub');
+    if (sub) { const w = sub.text.split(' '); const kk = Math.min(w.length - 1, Math.floor((t - sub.t0) / (sub.t1 - sub.t0) * w.length));
+      el.innerHTML = w.map((x, i) => i === kk ? `<b>${x}</b>` : x).join(' '); el.style.transform = `scale(${.9 + .1 * kit.ease((t - sub.t0) / .12)})`; } else el.innerHTML = '';
+    $('bar').style.width = (100 * t / T.total) + '%';
+    renderer.render(scene, camera);
+  };
+  window.TOTAL = T.total; window.READY = true;
+} catch (e) { fail(e); window.READY = true; }
+</script>
+</body></html>
